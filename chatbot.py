@@ -2,12 +2,20 @@
 import os
 from prompts import SYSTEM_PROMPT
 from dotenv import load_dotenv
+from google import genai
+
 
 # Load private environment variables
 load_dotenv()
 
 # Read API key securely
 API_KEY = os.getenv("MODEL_API_KEY")
+
+# Create a Gemini client to handle communication with the AI model
+
+
+
+client = genai.Client(api_key=API_KEY)
 
 
 def get_response(message):
