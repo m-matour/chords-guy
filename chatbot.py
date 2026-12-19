@@ -1,37 +1,46 @@
 
 import os
-from prompts import SYSTEM_PROMPT
 from dotenv import load_dotenv
+from prompts import SYSTEM_PROMPT
 from google import genai
+from google.genai import types
 
-
-# Load private environment variables
+# Load environment variables
 load_dotenv()
 
-# Read API key securely
+# Retrieve the API key
 API_KEY = os.getenv("MODEL_API_KEY")
 
-# Create a Gemini client to handle communication with the AI model
+# Use a stable model
+MODEL_ID = "gemini-3.5-flash-lite"
+
+# Initialize the Gemini API client
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
 
-
-client = genai.Client(api_key=API_KEY)
-
-
-def get_response(message):
+def get_response(message: str) -> str:
     message = message.strip()
 
     if not message:
         return "Please enter a message."
 
-    if not API_KEY:
-        return (
-            "Your Music Learning Assistant is ready!\n\n"
-            "The AI model has not been connected yet. "
-            "Please configure the API key first."
+    if client is None:
+        return "API key not found. Please check your .env file."
+
+    try:
+        response = client.models.generate_content(
+            model=MODEL_ID,
+            contents=message,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                temperature=0.5,
+                max_output_tokens=1000
+            )
         )
 
-    # AI model connection will be added here
+        return response.text or "I couldn't generate a response."
 
-    return "API key detected. AI connection is the next step!"
-
+    except Exception as e:
+        # This will show the real error both in terminal and in the chat
+        print("Gemini API Error:", repr(e))
+        return f"Error talking to the AI: {str(e)}"
